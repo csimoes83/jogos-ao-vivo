@@ -1165,6 +1165,38 @@
       "away": "Santa Luzia FC",
       "comp": 1923,
       "fs": "Q9qzG5B5"
+    },
+    {
+      "id": 58009,
+      "ko": "2026-12-01T17:30",
+      "home": "Leões de Porto Salvo",
+      "away": "SCU Torreense",
+      "comp": 1923,
+      "fs": "nPD1Ehz1"
+    },
+    {
+      "id": 58011,
+      "ko": "2026-12-01T18:00",
+      "home": "Novasemente/Cavalinho",
+      "away": "GD Árvore",
+      "comp": 1923,
+      "fs": "pWsKJmCt"
+    },
+    {
+      "id": 58012,
+      "ko": "2026-12-01T19:30",
+      "home": "GCR Nun’Álvares",
+      "away": "Maia Futsal/Mercainox",
+      "comp": 1923,
+      "fs": "IqtSHRtg"
+    },
+    {
+      "id": 58010,
+      "ko": "2026-12-01T21:30",
+      "home": "SL Benfica",
+      "away": "Futsal Feijó/Metaseguros",
+      "comp": 1923,
+      "fs": "KjR8CW4D"
     }
   ]
 }

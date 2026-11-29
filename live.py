@@ -859,8 +859,8 @@ def main():
                     try:  # ficha do Flashscore: alinhamentos (todos os jogos) e, em Portugal, golos e cartões
                         lin = parse_fs_lineups(http_get(FS_LI.format(mid=m["fs"]) + f"?t={int(time.time() * 1000)}", FS_HEADERS))
                         if lin["home"] or lin["away"]:
-                            sync_fs_sheet(mcp, m, raw, lin, caches, lambda msg, key=None: log(msg, key=key), alerts, goals_cards=not m.get("rfef"))
-                        elif not m.get("rfef"):  # sem alinhamentos publicados: golos pelo feed de incidências
+                            sync_fs_sheet(mcp, m, raw, lin, caches, lambda msg, key=None: log(msg, key=key), alerts, goals_cards=not (m.get("rfef") or m.get("sem_golos_fs")))
+                        elif not (m.get("rfef") or m.get("sem_golos_fs")):  # sem alinhamentos publicados: golos pelo feed de incidências
                             inc = parse_fs_incidents(http_get(FS_INC.format(mid=m["fs"]) + f"?t={int(time.time() * 1000)}", FS_HEADERS))
                             sync_goals(mcp, m, raw, {"events": inc}, caches, lambda msg, key=None: log(msg, key=key), alerts)
                     except (McpError, RuntimeError, KeyError, ValueError) as e:

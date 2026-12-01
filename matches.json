@@ -1198,6 +1198,22 @@
       "away": "Futsal Feijó/Metaseguros",
       "comp": 1923,
       "fs": "KjR8CW4D"
+    },
+    {
+      "id": 63500,
+      "ko": "2026-12-04T18:30",
+      "home": "Osasuna Magna Xota FS",
+      "away": "Peñíscola FS",
+      "comp": 2758,
+      "fs": "nJviubTs"
+    },
+    {
+      "id": 63501,
+      "ko": "2026-12-04T20:15",
+      "home": "Sur Seeds El Ejido Futsal",
+      "away": "O Parrulo Ferrol",
+      "comp": 2758,
+      "fs": "GGcROxq1"
     }
   ]
 }

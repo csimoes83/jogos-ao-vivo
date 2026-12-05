@@ -1238,6 +1238,46 @@
       "away": "Islas Baleares Palma Futsal",
       "comp": 2758,
       "fs": "r3aJQbEl"
+    },
+    {
+      "id": 58018,
+      "ko": "2026-12-08T15:00",
+      "home": "Maia Futsal/Mercainox",
+      "away": "Atlético Clube de Portugal",
+      "comp": 1923,
+      "fs": "zNRFSreB"
+    },
+    {
+      "id": 58017,
+      "ko": "2026-12-08T17:00",
+      "home": "GD Árvore",
+      "away": "GCR Nun’Álvares",
+      "comp": 1923,
+      "fs": "29T7U4Qb"
+    },
+    {
+      "id": 58014,
+      "ko": "2026-12-08T18:00",
+      "home": "Santa Luzia FC",
+      "away": "Leões de Porto Salvo",
+      "comp": 1923,
+      "fs": "W6nrEqtI"
+    },
+    {
+      "id": 58016,
+      "ko": "2026-12-08T18:00",
+      "home": "Futsal Feijó/Metaseguros",
+      "away": "Novasemente/Cavalinho",
+      "comp": 1923,
+      "fs": "fqQaWQen"
+    },
+    {
+      "id": 58015,
+      "ko": "2026-12-08T20:15",
+      "home": "SCU Torreense",
+      "away": "SL Benfica",
+      "comp": 1923,
+      "fs": "4KpjCNAU"
     }
   ]
 }

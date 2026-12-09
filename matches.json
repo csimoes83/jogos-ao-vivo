@@ -1286,6 +1286,70 @@
       "away": "Rio Ave FC",
       "comp": 1213,
       "fs": "SpvgJFp2"
+    },
+    {
+      "id": 63508,
+      "ko": "2026-12-12T12:00",
+      "home": "Islas Baleares Palma Futsal",
+      "away": "FC Barcelona",
+      "comp": 2758,
+      "fs": "UczvjFs0"
+    },
+    {
+      "id": 31826,
+      "ko": "2026-12-12T15:00",
+      "home": "Portimonense SC",
+      "away": "SC Ferreira do Zêzere/Zêzerovo",
+      "comp": 1213,
+      "fs": "OGTaUug3"
+    },
+    {
+      "id": 63509,
+      "ko": "2026-12-12T16:00",
+      "home": "ElPozo Murcia",
+      "away": "Viña Albali Valdepeñas",
+      "comp": 2758,
+      "fs": "WnjFVSBi"
+    },
+    {
+      "id": 31829,
+      "ko": "2026-12-12T17:00",
+      "home": "AD Fundão",
+      "away": "FC Famalicão",
+      "comp": 1213,
+      "fs": "KKzoLyGk"
+    },
+    {
+      "id": 63503,
+      "ko": "2026-12-12T17:45",
+      "home": "Jaén Paraíso Interior",
+      "away": "Peñíscola FS",
+      "comp": 2758,
+      "fs": "tKW0cckQ"
+    },
+    {
+      "id": 31825,
+      "ko": "2026-12-12T18:00",
+      "home": "Sporting CP",
+      "away": "UP Venda Nova",
+      "comp": 1213,
+      "fs": "WMtE6x1d"
+    },
+    {
+      "id": 31828,
+      "ko": "2026-12-12T19:30",
+      "home": "Leões de Porto Salvo",
+      "away": "Eléctrico FC",
+      "comp": 1213,
+      "fs": "OlkFQchS"
+    },
+    {
+      "id": 63505,
+      "ko": "2026-12-12T19:30",
+      "home": "O Parrulo Ferrol",
+      "away": "Jimbee Cartagena FS",
+      "comp": 2758,
+      "fs": "rN5JVpdo"
     }
   ]
 }

@@ -1358,6 +1358,38 @@
       "away": "Portugal",
       "comp": 2778,
       "fs": "t6iiPLiB"
+    },
+    {
+      "id": 63504,
+      "ko": "2026-12-13T12:00",
+      "home": "Quesos El Higaldo Manzanares FS",
+      "away": "Inter FS",
+      "comp": 2758,
+      "fs": "dpxWiyDm"
+    },
+    {
+      "id": 63506,
+      "ko": "2026-12-13T14:45",
+      "home": "Córdoba Patrimonio",
+      "away": "Osasuna Magna Xota FS",
+      "comp": 2758,
+      "fs": "t0t7yGS6"
+    },
+    {
+      "id": 63510,
+      "ko": "2026-12-13T19:00",
+      "home": "Wanapix AD Sala 10 Zaragoza",
+      "away": "Sur Seeds El Ejido Futsal",
+      "comp": 2758,
+      "fs": "I3lNT6t4"
+    },
+    {
+      "id": 31827,
+      "ko": "2026-12-13T19:30",
+      "home": "SL Benfica",
+      "away": "SC Braga",
+      "comp": 1213,
+      "fs": "WtX7SJNF"
     }
   ]
 }

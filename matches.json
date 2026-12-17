@@ -1446,6 +1446,70 @@
       "away": "Quesos El Higaldo Manzanares FS",
       "comp": 2758,
       "fs": "UPt9K23j"
+    },
+    {
+      "id": 63517,
+      "ko": "2026-12-20T11:30",
+      "home": "FC Barcelona",
+      "away": "Wanapix AD Sala 10 Zaragoza",
+      "comp": 2758,
+      "fs": "QTiVRpBG"
+    },
+    {
+      "id": 63516,
+      "ko": "2026-12-20T16:00",
+      "home": "ElPozo Murcia",
+      "away": "Osasuna Magna Xota FS",
+      "comp": 2758,
+      "fs": "6PQtZ1Iq"
+    },
+    {
+      "id": 31831,
+      "ko": "2026-12-20T20:00",
+      "home": "UP Venda Nova",
+      "away": "Portimonense SC",
+      "comp": 1213,
+      "fs": "fiWvsJx9"
+    },
+    {
+      "id": 31832,
+      "ko": "2026-12-20T20:00",
+      "home": "SC Ferreira do Zêzere/Zêzerovo",
+      "away": "SL Benfica",
+      "comp": 1213,
+      "fs": "QwgCOAMs"
+    },
+    {
+      "id": 31833,
+      "ko": "2026-12-20T20:00",
+      "home": "SC Braga",
+      "away": "Leões de Porto Salvo",
+      "comp": 1213,
+      "fs": "CfiKMlif"
+    },
+    {
+      "id": 31834,
+      "ko": "2026-12-20T20:00",
+      "home": "Eléctrico FC",
+      "away": "AD Fundão",
+      "comp": 1213,
+      "fs": "KKfSKSL6"
+    },
+    {
+      "id": 31835,
+      "ko": "2026-12-20T20:00",
+      "home": "FC Famalicão",
+      "away": "SCU Torreense",
+      "comp": 1213,
+      "fs": "hYhzJ6jJ"
+    },
+    {
+      "id": 31836,
+      "ko": "2026-12-20T20:00",
+      "home": "Rio Ave FC",
+      "away": "Sporting CP",
+      "comp": 1213,
+      "fs": "KvoMtArQ"
     }
   ]
 }

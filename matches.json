@@ -1477,7 +1477,8 @@
       "home": "SC Ferreira do Zêzere/Zêzerovo",
       "away": "SL Benfica",
       "comp": 1213,
-      "fs": "QwgCOAMs"
+      "fs": "QwgCOAMs",
+      "sem_golos_fs": true
     },
     {
       "id": 31833,
@@ -1485,7 +1486,8 @@
       "home": "SC Braga",
       "away": "Leões de Porto Salvo",
       "comp": 1213,
-      "fs": "CfiKMlif"
+      "fs": "CfiKMlif",
+      "sem_golos_fs": true
     },
     {
       "id": 31834,
@@ -1509,7 +1511,8 @@
       "home": "Rio Ave FC",
       "away": "Sporting CP",
       "comp": 1213,
-      "fs": "KvoMtArQ"
+      "fs": "KvoMtArQ",
+      "sem_golos_fs": true
     }
   ]
 }

@@ -1469,7 +1469,8 @@
       "home": "UP Venda Nova",
       "away": "Portimonense SC",
       "comp": 1213,
-      "fs": "fiWvsJx9"
+      "fs": "fiWvsJx9",
+      "sem_golos_fs": true
     },
     {
       "id": 31832,
@@ -1495,7 +1496,8 @@
       "home": "Eléctrico FC",
       "away": "AD Fundão",
       "comp": 1213,
-      "fs": "KKfSKSL6"
+      "fs": "KKfSKSL6",
+      "sem_golos_fs": true
     },
     {
       "id": 31835,
@@ -1503,7 +1505,8 @@
       "home": "FC Famalicão",
       "away": "SCU Torreense",
       "comp": 1213,
-      "fs": "hYhzJ6jJ"
+      "fs": "hYhzJ6jJ",
+      "sem_golos_fs": true
     },
     {
       "id": 31836,

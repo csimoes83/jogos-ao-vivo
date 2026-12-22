@@ -28,15 +28,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Testes (sem rede)
+        run: python3 -I descobrir.py --selftest
       - name: Procurar jogos novos
         id: d
         env:
           NFP_MCP_TOKEN: ${{ secrets.NFP_MCP_TOKEN }}
           DIAS: ${{ github.event.inputs.dias || '3' }}
           DRY: ${{ github.event.inputs.ensaio == 'true' && '--dry' || '' }}
-        run: |
-          python3 -I descobrir.py --selftest
-          python3 -I descobrir.py --dias "$DIAS" $DRY
+        run: python3 -I descobrir.py --dias "$DIAS" $DRY
       - name: Gravar na lista
         if: steps.d.outputs.mudou == 'true'
         run: |

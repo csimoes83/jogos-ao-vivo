@@ -42,4 +42,4 @@ Tudo o que é `2099-01-01T00:00:00Z` está **desligado**. Para ligar, troca-se a
 - `uefa/uefa_op.py` — o operador (e os seus testes, chamados por `live.py --selftest`; fixtures reais em `uefa/testdata/`).
 - `uefa/mapa.json` — jogo do site → [id UEFA, equipa da casa, equipa de fora, competição] (1.ª mão 66609-66616, 2.ª mão 66617-66624) e equipas.
 - `uefa/uefa_ficha.py` — ficha (golos/cartões) pela UEFA, usada pelo caminho antigo da fase de grupos.
-- `descobrir.py` — não liga ao Flashscore jogos da competição 2853.
+- `descobrir.py` — procura os jogos do site pela data (também os em atraso), acerta a hora dos remarcados e não liga ao Flashscore jogos da competição 2853. Ensaio sem gravar: `gh workflow run descobrir.yml -f ensaio=true`.

@@ -1,7 +1,7 @@
 name: descobrir jogos
 
 # Duas vezes por dia procura no site os jogos dos próximos dias e liga-os ao Flashscore (matches.json), para o operador (live.yml)
-# os pôr ao vivo sem ninguém ter de os acrescentar à mão. Só acrescenta jogos que já existem no site; nunca cria nenhum.
+# os pôr ao vivo sem ninguém ter de os acrescentar à mão. Procura pela data (apanha jogos em atraso) e acerta a hora dos remarcados. Só acrescenta jogos que já existem no site; nunca cria nenhum.
 on:
   schedule:
     - cron: '17 5 * * *'
@@ -11,6 +11,10 @@ on:
       dias:
         description: 'quantos dias à frente'
         default: '3'
+      ensaio:
+        description: 'só mostrar, sem gravar'
+        type: boolean
+        default: false
 
 concurrency:
   group: descobrir
@@ -29,13 +33,16 @@ jobs:
         env:
           NFP_MCP_TOKEN: ${{ secrets.NFP_MCP_TOKEN }}
           DIAS: ${{ github.event.inputs.dias || '3' }}
-        run: python3 -I descobrir.py --dias "$DIAS"
+          DRY: ${{ github.event.inputs.ensaio == 'true' && '--dry' || '' }}
+        run: |
+          python3 -I descobrir.py --selftest
+          python3 -I descobrir.py --dias "$DIAS" $DRY
       - name: Gravar na lista
-        if: steps.d.outputs.novos != '' && steps.d.outputs.novos != '0'
+        if: steps.d.outputs.mudou == 'true'
         run: |
           git config user.name "descobrir jogos"
           git config user.email "actions@users.noreply.github.com"
           git add matches.json
-          git commit -m "jogos: descoberta diária (+${{ steps.d.outputs.novos }})"
+          git commit -m "jogos: descoberta diária (${{ steps.d.outputs.resumo }})"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"

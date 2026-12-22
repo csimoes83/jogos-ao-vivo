@@ -1525,6 +1525,70 @@
       "comp": 2758,
       "fs": "4KAH9iL6",
       "rfef": "https://futsal.rfef.es/partido/noia-portus-apostoli/bar%C3%A7a/23/2027"
+    },
+    {
+      "id": 63519,
+      "ko": "2026-12-27T17:00",
+      "home": "FC Barcelona",
+      "away": "Inter FS",
+      "comp": 2758,
+      "fs": "WpRZfqu3"
+    },
+    {
+      "id": 63520,
+      "ko": "2026-12-27T17:00",
+      "home": "Jaén Paraíso Interior",
+      "away": "ElPozo Murcia",
+      "comp": 2758,
+      "fs": "COSki1vS"
+    },
+    {
+      "id": 63521,
+      "ko": "2026-12-27T17:00",
+      "home": "O Parrulo Ferrol",
+      "away": "Noia Portus Apostoli",
+      "comp": 2758,
+      "fs": "l4MTqJW1"
+    },
+    {
+      "id": 63522,
+      "ko": "2026-12-27T17:00",
+      "home": "Córdoba Patrimonio",
+      "away": "Industrias Santa Coloma",
+      "comp": 2758,
+      "fs": "vBUsgN9F"
+    },
+    {
+      "id": 63523,
+      "ko": "2026-12-27T17:00",
+      "home": "Osasuna Magna Xota FS",
+      "away": "Jimbee Cartagena FS",
+      "comp": 2758,
+      "fs": "r7JLou2k"
+    },
+    {
+      "id": 63524,
+      "ko": "2026-12-27T17:00",
+      "home": "Peñíscola FS",
+      "away": "Quesos El Higaldo Manzanares FS",
+      "comp": 2758,
+      "fs": "tb9F7MO8"
+    },
+    {
+      "id": 63525,
+      "ko": "2026-12-27T17:00",
+      "home": "Wanapix AD Sala 10 Zaragoza",
+      "away": "Islas Baleares Palma Futsal",
+      "comp": 2758,
+      "fs": "K63g0vHr"
+    },
+    {
+      "id": 63526,
+      "ko": "2026-12-27T17:00",
+      "home": "Viña Albali Valdepeñas",
+      "away": "Sur Seeds El Ejido Futsal",
+      "comp": 2758,
+      "fs": "lOCN50gL"
     }
   ]
 }

@@ -1540,7 +1540,13 @@
       "home": "Jaén Paraíso Interior",
       "away": "ElPozo Murcia",
       "comp": 2758,
-      "fs": "COSki1vS"
+      "fs": "COSki1vS",
+      "skip_goals": [
+        [
+          "fs:Ricardinho",
+          2
+        ]
+      ]
     },
     {
       "id": 63521,

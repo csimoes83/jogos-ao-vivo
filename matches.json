@@ -1532,7 +1532,8 @@
       "home": "FC Barcelona",
       "away": "Inter FS",
       "comp": 2758,
-      "fs": "WpRZfqu3"
+      "fs": "WpRZfqu3",
+      "players": {"fs:Escribano T.": 13830}
     },
     {
       "id": 63520,
@@ -1578,7 +1579,8 @@
       "home": "Peñíscola FS",
       "away": "Quesos El Higaldo Manzanares FS",
       "comp": 2758,
-      "fs": "tb9F7MO8"
+      "fs": "tb9F7MO8",
+      "players": {"fs:Garcia D.": 17141, "fs:Puchy": 20896}
     },
     {
       "id": 63525,

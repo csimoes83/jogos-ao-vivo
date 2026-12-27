@@ -389,6 +389,8 @@ def sync_goals(mcp, m, raw, rf, caches, log, alerts):
     for e in goals:
         team = raw["gcteamhome_id"] if e["side"] == "home" else raw["gcteamaway_id"]
         key = (e["pid"], team)
+        if e["pid"] in m.get("players", {}):   # jogador já identificado à mão: o nome do feed não é o do site
+            caches["person"][key] = m["players"][e["pid"]]
         if key not in caches["person"]:
             pid = None if e["pid"].startswith("fs:") else mcp.person_by_external("rfef", e["pid"])
             if pid is None:  # nome único no plantel desta equipa

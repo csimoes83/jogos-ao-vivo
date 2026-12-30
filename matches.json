@@ -1533,7 +1533,9 @@
       "away": "Inter FS",
       "comp": 2758,
       "fs": "WpRZfqu3",
-      "players": {"fs:Escribano T.": 13830}
+      "players": {
+        "fs:Escribano T.": 13830
+      }
     },
     {
       "id": 63520,
@@ -1580,7 +1582,10 @@
       "away": "Quesos El Higaldo Manzanares FS",
       "comp": 2758,
       "fs": "tb9F7MO8",
-      "players": {"fs:Garcia D.": 17141, "fs:Puchy": 20896}
+      "players": {
+        "fs:Garcia D.": 17141,
+        "fs:Puchy": 20896
+      }
     },
     {
       "id": 63525,
@@ -1669,6 +1674,54 @@
       "away": "Wanapix AD Sala 10 Zaragoza",
       "comp": 2758,
       "fs": "x2zrb9iC"
+    },
+    {
+      "id": 31837,
+      "ko": "2027-01-02T11:00",
+      "home": "FC Famalicão",
+      "away": "Rio Ave FC",
+      "comp": 1213,
+      "fs": "lfyhyl6m"
+    },
+    {
+      "id": 58023,
+      "ko": "2027-01-02T15:00",
+      "home": "Maia Futsal/Mercainox",
+      "away": "Santa Luzia FC",
+      "comp": 1923,
+      "fs": "plPfuMvH"
+    },
+    {
+      "id": 58021,
+      "ko": "2027-01-02T16:00",
+      "home": "GCR Nun’Álvares",
+      "away": "Futsal Feijó/Metaseguros",
+      "comp": 1923,
+      "fs": "pG3uq4uh"
+    },
+    {
+      "id": 31839,
+      "ko": "2027-01-02T16:45",
+      "home": "SC Braga",
+      "away": "AD Fundão",
+      "comp": 1213,
+      "fs": "UXx8X55C"
+    },
+    {
+      "id": 31840,
+      "ko": "2027-01-02T18:30",
+      "home": "SC Ferreira do Zêzere/Zêzerovo",
+      "away": "Leões de Porto Salvo",
+      "comp": 1213,
+      "fs": "xbtGVqzP"
+    },
+    {
+      "id": 58020,
+      "ko": "2027-01-02T20:15",
+      "home": "Novasemente/Cavalinho",
+      "away": "SCU Torreense",
+      "comp": 1923,
+      "fs": "hMGgL0mo"
     }
   ]
 }

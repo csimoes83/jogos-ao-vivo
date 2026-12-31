@@ -33,6 +33,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 PRE = dt.timedelta(minutes=15)          # começa a vigiar um jogo 15 min antes da hora
 POST = dt.timedelta(hours=4)            # deixa de o vigiar 4h depois da hora (acaba antes: um jogo fechado sai logo da vigilância)
 LATE_START = dt.timedelta(minutes=10)   # alerta se 10 min depois da hora o feed ainda não mostra arranque
+FECHADO = dt.timedelta(hours=2)         # 2h depois da hora, um jogo já fechado no site não volta a ser mexido (nem golos, nem textos)
 START_GRACE = dt.timedelta(seconds=30)  # à hora do jogo (+30 s) liga o «ao vivo» a 0-0 mesmo que o feed ainda diga «agendado»
 FS_INC = "https://global.flashscore.ninja/2/x/feed/df_sui_1_{mid}"
 FS_LI = "https://global.flashscore.ninja/2/x/feed/df_li_1_{mid}"
@@ -40,7 +41,8 @@ FS_LI = "https://global.flashscore.ninja/2/x/feed/df_li_1_{mid}"
 EVENT_META = {
     1213: {"season_id": 42, "escalao_id": 1, "main_competition": 26, "main_competition_type": 1},   # Liga Placard
     1923: {"season_id": 42, "escalao_id": 2, "main_competition": 27, "main_competition_type": 1},   # Liga Feminina Placard
-    2758: {"season_id": 42, "escalao_id": 1, "main_competition": 33, "main_competition_type": 1},   # Liga Prime Futsal
+    2758: {"season_id": 42, "escalao_id": 1, "main_competition": 33, "main_competition_type": 1},   # Liga Prime Futsal - Apertura
+    2759: {"season_id": 42, "escalao_id": 1, "main_competition": 33, "main_competition_type": 1},   # Liga Prime Futsal - Clausura
     2763: {"season_id": 42, "escalao_id": 1, "main_competition": 28, "main_competition_type": 1},   # LNF Cresol (Brasil)
     2885: {"season_id": 42, "escalao_id": 1, "main_competition": 85, "main_competition_type": 2},   # Copa Intercontinental - Grupo A
     2886: {"season_id": 42, "escalao_id": 1, "main_competition": 85, "main_competition_type": 2},   # Copa Intercontinental - Grupo B
@@ -365,7 +367,7 @@ def sync_goals(mcp, m, raw, rf, caches, log, alerts):
     """Põe na ficha os golos (minuto + marcador) que a RFEF mostra e que ainda não estão lá. Só liga o jogador por id RFEF
     ou, na falta dele, por nome único no plantel da equipa; se houver dúvida não escreve e avisa."""
     skip = {(str(a), int(b)) for a, b in m.get("skip_goals", [])}  # eventos da RFEF que se sabe estarem a mais (ex.: golo registado duas vezes)
-    goals = [e for e in rf.get("events", []) if e["kind"].lower().startswith("gol") and (e["pid"], e["minute"]) not in skip]
+    goals = [e for e in rf.get("events", []) if e["kind"].lower().startswith("gol") and "propia" not in e["kind"].lower() and (e["pid"], e["minute"]) not in skip]
     if not goals:
         return 0
     for e in rf["events"]:
@@ -380,12 +382,8 @@ def sync_goals(mcp, m, raw, rf, caches, log, alerts):
     have = {(r["person_id"], r["time"]) for r in have_rows}
     have_team = {}   # golos já na ficha por equipa (venham de onde vierem)
     for r in have_rows:
-        have_team[r.get("team_id")] = have_team.get(r.get("team_id"), 0) + 1
-    fs_team = {}     # golos do feed por equipa
-    for e in goals:
-        t_ = raw["gcteamhome_id"] if e["side"] == "home" else raw["gcteamaway_id"]
-        fs_team[t_] = fs_team.get(t_, 0) + 1
-    written = 0
+        have_team.setdefault(r.get("team_id"), []).append((r["person_id"], r["time"] or 0))
+    feed_team = {}   # golos do feed por equipa: [(pessoa ou None, minuto, evento)]
     for e in goals:
         team = raw["gcteamhome_id"] if e["side"] == "home" else raw["gcteamaway_id"]
         key = (e["pid"], team)
@@ -401,10 +399,10 @@ def sync_goals(mcp, m, raw, rf, caches, log, alerts):
                     caches["squad"][team] = [(r["id"], norm_name(r["name"])) for r in names]
                 pid = match_player(e["name"], caches["squad"][team])
             caches["person"][key] = pid
-        pid = caches["person"][key]
+        feed_team.setdefault(team, []).append((caches["person"][key], e["minute"], e))
+    written = 0
+    for team, pid, e in [(t, *feed[i][::2]) for t, feed in feed_team.items() for i in golos_em_falta(have_team.get(t, []), feed)]:
         if pid is None:
-            if str(e["pid"]).startswith("fs:") and have_team.get(team, 0) >= fs_team.get(team, 0):
-                continue   # a ficha já tem tantos golos desta equipa como o Flashscore (registados à mão ou pelo alinhamento): nada a avisar
             alerts.append(f"{m['id']}: golo de {e['name']} aos {e['minute']}' sem jogador certo no site ({e['pid']}): não registei")
             continue
         if (pid, e["minute"]) in have:
@@ -416,6 +414,31 @@ def sync_goals(mcp, m, raw, rf, caches, log, alerts):
         log(f"{m['id']}: golo {e['name']} {e['minute']}' ({e['side']}) -> {'registado' if mcp.apply else 'dry-run'}"
             f"{' (audit ' + str(res.get('audit_id')) + ')' if res.get('audit_id') else ''}")
     return written
+
+
+def ficha_fechada(gravado, avisos, now, ko):
+    """O jogo acabou, o site já tem o resultado final e passaram 2h da hora: a ficha é de quem a acerta à mão, o operador não repõe nada.
+    Antes disso ainda completa o que o feed publica logo a seguir ao apito (o marcador do último golo)."""
+    return bool(gravado) and not avisos and now >= ko + FECHADO
+
+
+def golos_em_falta(ficha, feed):
+    """Golos do feed que faltam na ficha, a favor de UMA equipa. ficha: [(pessoa, minuto)]; feed: [(pessoa ou None, minuto)].
+    Devolve os índices do feed a acrescentar. Cada golo da ficha é casado com um do feed (o mesmo; o mesmo jogador noutro minuto; outro
+    jogador no mesmo minuto, mais ou menos um) e a ficha nunca fica com mais golos do que o feed: uma correção do feed não repete o golo."""
+    livres, falta = list(ficha), list(range(len(feed)))
+    for mesmo_jogador, folga in ((True, 0), (True, 99), (False, 1)):
+        pares = sorted((abs(f[1] - feed[i][1]), i, j) for i in falta for j, f in enumerate(livres)
+                       if abs(f[1] - feed[i][1]) <= folga and (f[0] == feed[i][0] or not mesmo_jogador))
+        usados_i, usados_j = set(), set()
+        for _, i, j in pares:
+            if i not in usados_i and j not in usados_j:
+                usados_i.add(i)
+                usados_j.add(j)
+        falta = [i for i in falta if i not in usados_i]
+        livres = [f for j, f in enumerate(livres) if j not in usados_j]
+    cabem = max(0, len(feed) - len(ficha))
+    return sorted(sorted(falta, key=lambda i: feed[i][1])[len(falta) - min(cabem, len(falta)):])
 
 
 def parse_fs_lineups(raw):
@@ -493,12 +516,24 @@ def sync_fs_sheet(mcp, m, raw, lineup, caches, log, alerts, goals_cards=True):
     if not meta:
         alerts.append(f"{m['id']}: competição {m['comp']} sem campos de época configurados; ficha não registada")
         return 0
-    have_rows = mcp.rows("match_event", {"match_id": m["id"]}, ["person_id", "event_id", "time"], limit=100)
+    have_rows = mcp.rows("match_event", {"match_id": m["id"]}, ["person_id", "event_id", "time", "team_id"], limit=100)
     have = {(r["person_id"], r["event_id"], r["time"]) for r in have_rows}
     have_n = {}   # quantos golos/cartões de cada tipo cada pessoa já tem (venham de onde vierem, mesmo com outro minuto)
     for r in have_rows:
         have_n[(r["person_id"], r["event_id"])] = have_n.get((r["person_id"], r["event_id"]), 0) + 1
+    golos = {"home": [], "away": []}   # golos do feed a favor de cada lado: (pessoa, minuto, tipo, equipa de quem marcou, nome, lado de quem marcou)
     written = 0
+
+    def gravar(team, pid, ev, minute, nome, side):
+        nonlocal written
+        res = mcp.save_event({"competition_id": m["comp"], **meta, "match_id": m["id"], "team_id": team, "person_id": pid, "event_id": ev, "time": minute})
+        have.add((pid, ev, minute))
+        have_n[(pid, ev)] = have_n.get((pid, ev), 0) + 1
+        written += 1
+        if ev != 1:
+            log(f"{m['id']}: {['', '', 'cinco inicial', 'amarelo', '', 'vermelho', 'golo', '', '', 'auto-golo'][ev]} {nome} {minute}' ({side}) -> "
+                f"{'registado' if mcp.apply else 'dry-run'}{' (audit ' + str(res.get('audit_id')) + ')' if res.get('audit_id') else ''}")
+
     for side in ("home", "away"):
         team = raw["gcteamhome_id"] if side == "home" else raw["gcteamaway_id"]
         if team not in caches["squad3"]:
@@ -516,6 +551,12 @@ def sync_fs_sheet(mcp, m, raw, lineup, caches, log, alerts, goals_cards=True):
             if key not in caches["fsplayer"]:
                 caches["fsplayer"][key] = resolve_fs_player(pl, squad)
             pid = caches["fsplayer"][key]
+            if goals_cards:   # também os de jogadores por ligar: contam para saber quantos golos a equipa tem
+                for inc in pl["inc"]:
+                    ev = FS_EVENT.get(inc["kind"])
+                    if ev in (6, 9) and inc["min"] is not None:
+                        favor = side if ev == 6 else ("away" if side == "home" else "home")
+                        golos[favor].append((pid, inc["min"], ev, team, pl["name"], side))
             if pid is None:
                 unresolved.append(f"{pl['name']} ({pl['num']})")
                 continue
@@ -526,7 +567,7 @@ def sync_fs_sheet(mcp, m, raw, lineup, caches, log, alerts, goals_cards=True):
                     ev = FS_EVENT.get(inc["kind"])
                     if ev is None:
                         alerts.append(f"{m['id']}: evento «{inc['kind']}» de {pl['name']} aos {inc['min']}' não registado (fazer à mão)")
-                    elif inc["min"] is not None:
+                    elif inc["min"] is not None and ev not in (6, 9):
                         per_ev.setdefault(ev, []).append(inc["min"])
                 for ev, mins in per_ev.items():
                     if have_n.get((pid, ev), 0) >= len(mins):   # a ficha já tem tantos como o Flashscore: não mexo (o minuto pode vir de fonte melhor)
@@ -535,16 +576,16 @@ def sync_fs_sheet(mcp, m, raw, lineup, caches, log, alerts, goals_cards=True):
             for ev, minute in wanted:
                 if (pid, ev, minute) in have:
                     continue
-                fields = {"competition_id": m["comp"], **meta, "match_id": m["id"], "team_id": team, "person_id": pid, "event_id": ev, "time": minute}
-                res = mcp.save_event(fields)
-                have.add((pid, ev, minute))
-                have_n[(pid, ev)] = have_n.get((pid, ev), 0) + 1
-                written += 1
-                if ev != 1:
-                    log(f"{m['id']}: {['', '', 'cinco inicial', 'amarelo', '', 'vermelho', 'golo', '', '', 'auto-golo'][ev]} {pl['name']} {minute}' ({side}) -> "
-                        f"{'registado' if mcp.apply else 'dry-run'}{' (audit ' + str(res.get('audit_id')) + ')' if res.get('audit_id') else ''}")
+                gravar(team, pid, ev, minute, pl["name"], side)
         if unresolved:
             alerts.append(f"{m['id']}: {len(unresolved)} jogador(es) do Flashscore sem ligação certa no plantel ({', '.join(unresolved[:6])}): fazer à mão")
+    for favor, feed in golos.items():
+        marca, sofre = ("gcteamhome_id", "gcteamaway_id") if favor == "home" else ("gcteamaway_id", "gcteamhome_id")
+        ficha = [(r["person_id"], r["time"] or 0) for r in have_rows if (r["event_id"], r.get("team_id")) in ((6, raw[marca]), (9, raw[sofre]))]
+        for i in golos_em_falta(ficha, feed):
+            pid, minute, ev, team, nome, side = feed[i]
+            if pid is not None and (pid, ev, minute) not in have:
+                gravar(team, pid, ev, minute, nome, side)
     return written
 
 
@@ -856,6 +897,12 @@ def main():
                     continue
                 if not (args.ignore_window or ko - PRE <= now <= ko + POST):
                     continue
+                if site:
+                    _, _, avisos_, _, gravado_ = decide(site, fs, rf, now, ko)
+                    if ficha_fechada(gravado_, avisos_, now, ko):
+                        log(f"{tag}: terminado e gravado; já não mexo na ficha", key=("st", m["id"]))
+                        done.add(m["id"])
+                        continue
                 lin = None
                 if mcp and raw and fs and fs[0] in ("live", "finished"):
                     try:  # ficha do Flashscore: alinhamentos (todos os jogos) e, em Portugal, golos e cartões
@@ -1102,7 +1149,7 @@ def selftest():
             if resource == "match_event" and "competition_id" in where:
                 return [{"season_id": 42, "escalao_id": 1, "main_competition": 33, "main_competition_type": 1}]
             if resource == "match_event":
-                return [{"person_id": 11072, "time": 3}]          # o golo do Antonio já está na ficha
+                return [{"person_id": 11072, "event_id": 6, "team_id": 44, "time": 3}]          # o golo do Antonio já está na ficha
             if resource == "squad":
                 return [{"person_id": 14363}, {"person_id": 99999}]
             if resource == "person":
@@ -1191,7 +1238,7 @@ def selftest():
     class FakeSheetMcp2(FakeSheetMcp):
         def rows(self, resource, where, columns=None, limit=100):
             if resource == "match_event":
-                return [{"person_id": 102, "event_id": 6, "time": 24}]   # Luiggi: 1 golo (a 24'), vindo de outra fonte
+                return [{"person_id": 102, "event_id": 6, "team_id": 108, "time": 24}]   # Luiggi: 1 golo (a 24'), vindo de outra fonte
             return FakeSheetMcp.rows(self, resource, where, columns, limit)
     fsm3 = FakeSheetMcp2()
     sync_fs_sheet(fsm3, {"id": 31804, "comp": 1213}, {"gcteamhome_id": 108, "gcteamaway_id": 5}, lin,
@@ -1202,6 +1249,57 @@ def selftest():
     sync_fs_sheet(fsm2, {"id": 63457, "comp": 2758, "rfef": "x"}, {"gcteamhome_id": 108, "gcteamaway_id": 5}, lin,
                   {"squad3": {}, "fsplayer": {}}, lambda msg, key=None: None, [], goals_cards=False)
     check("ficha (jogo com RFEF): só alinhamentos, sem golos/cartões", sorted(e for e in fsm2.saved if e[1] not in (1, 2)), [])
+    # --- golos repetidos: o feed muda o minuto ou o marcador de um golo que já está na ficha ---
+    class FakeFicha(FakeSheetMcp):
+        def __init__(self, golos):
+            super().__init__()
+            self.golos = golos      # [(pessoa, tipo, equipa, minuto)]
+
+        def rows(self, resource, where, columns=None, limit=100):
+            if resource == "match_event":
+                evs_ = where.get("event_id")
+                return [{"person_id": p_, "event_id": e_, "team_id": t_, "time": m_} for p_, e_, t_, m_ in self.golos
+                        if evs_ is None or e_ == evs_ or (isinstance(evs_, list) and e_ in evs_)]
+            if resource == "squad" and where["gcteam_id"] == 5:
+                return [{"person_id": 301, "number": 3}]
+            if resource == "person" and where["id"] == [301]:
+                return [{"id": 301, "name": "Marco Defesa"}]
+            return FakeSheetMcp.rows(self, resource, where, columns, limit)
+
+        def save_event(self, fields):
+            self.saved.append((fields["person_id"], fields["event_id"], fields["team_id"], fields["time"]))
+            return {"audit_id": 1}
+
+    def golos_gravados(ficha, casa, fora=(), comp=2759):
+        """casa/fora: [(nome, camisola, [(minuto, tipo)])] como o Flashscore mostra; devolve os golos que o operador grava."""
+        fk = FakeFicha(ficha)
+        li = {lado: [{"name": n_, "last": n_.split()[-1], "num": c_, "starter": False, "inc": [{"min": m_, "kind": k_} for m_, k_ in inc_]} for n_, c_, inc_ in eq]
+              for lado, eq in (("home", casa), ("away", fora))}
+        sync_fs_sheet(fk, {"id": 63535, "comp": comp}, {"gcteamhome_id": 108, "gcteamaway_id": 5}, li,
+                      {"squad3": {}, "fsplayer": {}}, lambda msg, key=None: None, [], goals_cards=True)
+        return sorted(e for e in fk.saved if e[1] in (6, 9))
+
+    G, OG, NOW_ = "Goal", "Own Goal", dt.datetime(2027, 1, 8, 19, 30, tzinfo=dt.timezone.utc)
+    reis, luig, gui, marco = "Tomás Reis", "Luiggi Baptista", "Gui Marques", "Marco Defesa"
+    check("Clausura (2759): o golo entra na ficha", golos_gravados([], [(reis, 10, [(14, G)])]), [(101, 6, 108, 14)])
+    check("golo: o feed muda o minuto -> não repete", golos_gravados([(101, 6, 108, 14)], [(reis, 10, [(15, G)])]), [])
+    check("golo: o feed muda o marcador -> não repete", golos_gravados([(101, 6, 108, 14)], [(luig, 29, [(14, G)])]), [])
+    check("golo: muda o marcador e entra outro golo -> só o novo", golos_gravados([(101, 6, 108, 14)], [(luig, 29, [(14, G)]), (gui, 51, [(30, G)])]), [(103, 6, 108, 30)])
+    check("golo: marcador e minuto muito diferentes -> não passa do resultado", golos_gravados([(101, 6, 108, 5)], [(luig, 29, [(12, G)])]), [])
+    check("golo: idem com um golo novo -> entra o mais recente", golos_gravados([(101, 6, 108, 5)], [(luig, 29, [(12, G)]), (gui, 51, [(33, G)])]), [(103, 6, 108, 33)])
+    check("golo: dois no mesmo minuto de jogadores diferentes -> entra o segundo", golos_gravados([(101, 6, 108, 14)], [(reis, 10, [(14, G)]), (luig, 29, [(14, G)])]), [(102, 6, 108, 14)])
+    check("golo: bis do mesmo jogador -> entra o segundo", golos_gravados([(101, 6, 108, 14)], [(reis, 10, [(14, G), (15, G)])]), [(101, 6, 108, 15)])
+    check("autogolo: entra na equipa de quem o fez", golos_gravados([], [], [(marco, 3, [(30, OG)])]), [(301, 9, 5, 30)])
+    check("autogolo: o golo já estava dado a um adversário -> não repete", golos_gravados([(101, 6, 108, 30)], [], [(marco, 3, [(30, OG)])]), [])
+    check("autogolo na ficha e o feed dá o golo a outro -> não repete", golos_gravados([(301, 9, 5, 30)], [(reis, 10, [(30, G)])]), [])
+    check("golo de jogador por ligar já posto à mão -> não rouba lugar", golos_gravados([(999, 6, 108, 8)], [("Xavier M.", 77, [(8, G)]), (reis, 10, [(20, G)])]), [(101, 6, 108, 20)])
+    inc_ = [{"minute": 15, "side": "home", "kind": "Gol", "pid": "fs:Reis T.", "name": "Reis T."}, {"minute": 30, "side": "home", "kind": "Gol", "pid": "fs:Gui Marques", "name": "Gui Marques"}]
+    fk2 = FakeFicha([(102, 6, 108, 14)])
+    sync_goals(fk2, {"id": 63535, "comp": 2759}, {"gcteamhome_id": 108, "gcteamaway_id": 5}, {"events": inc_}, {"person": {}, "squad": {}}, lambda msg, key=None: None, [])
+    check("golos sem alinhamentos: muda minuto e marcador -> só o novo", fk2.saved, [(103, 6, 108, 30)])
+    check("jogo fechado no site há muito -> não volta a mexer na ficha", ficha_fechada(True, [], NOW_ + dt.timedelta(hours=3), NOW_), True)
+    check("jogo acabado de fechar -> ainda completa a ficha", ficha_fechada(True, [], NOW_ + dt.timedelta(minutes=105), NOW_), False)
+    check("jogo a decorrer (prolongamento) -> continua", ficha_fechada(False, [], NOW_ + dt.timedelta(hours=3), NOW_), False)
     check("parte: AC=13 (2.ª parte do Flashscore) -> 2", desired_part("13", "live", None), 2)
     check("parte: 1.ª parte aos 18' -> não mexe", desired_part("12", "live", 18), None)
     check("parte: algum evento depois dos 20' -> 2", desired_part("12", "live", 22), 2)
